@@ -10,6 +10,10 @@ parser.add_argument("--token", type=str, help="GitHub Access Token")
 parser.add_argument(
     "--range", type=str, help="Changelog is generated for this release range"
 )
+parser.add_argument(
+    "--release-name", type=str,
+    help="Version name written into the changelog (defaults to the range's right end)",
+)
 args = parser.parse_args()
 
 if args.token is None:
@@ -20,6 +24,11 @@ try:
 except Exception:
     raise Exception("Release range must be set in this format: v1.7.0..v1.8.0")
 
+# The range's right end must be a ref GitHub can compare, but the changelog
+# should carry the version name: a release branch generates the changelog for
+# a tag the post-merge pipeline has not created yet.
+release_name = args.release_name or current_release
+
 # Get list of commits from the range.
 github_repo = Github(args.token).get_repo(REPO_NAME)
 comparison = github_repo.compare(previous_release, current_release)
@@ -28,7 +37,7 @@ commits = comparison.commits
 # The latest commit contains the release date.
 release_date = str(commits[-1].commit.author.date).split(" ")[0]
 release_url = "https://github.com/{}/tree/{}".format(
-    REPO_NAME, current_release)
+    REPO_NAME, release_name)
 
 # Get all PRs in reverse chronological order from the commits.
 pr_list = ""
@@ -54,11 +63,12 @@ for commit in commits.reversed:
 
 change_log = [
     "\n",
-    "## [{}]({}) ({})\n".format(current_release, release_url, release_date),
+    "## [{}]({}) ({})\n".format(release_name, release_url, release_date),
     "\n",
     pr_list,
     "\n",
-    "[Full Changelog]({})\n".format(comparison.html_url),
+    "[Full Changelog](https://github.com/{}/compare/{}...{})\n".format(
+        REPO_NAME, previous_release, release_name),
 ]
 
 # Update Changelog with the new changes.
