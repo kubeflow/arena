@@ -1,6 +1,6 @@
 # Changelog
 
-## [v0.15.6](https://github.com/kubeflow/arena/tree/v0.15.6) (2026-12-08)
+## [v0.15.6](https://github.com/kubeflow/arena/tree/v0.15.6) (2026-12-09)
 
 ### Bug Fixes
 
