@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.15.6](https://github.com/kubeflow/arena/tree/v0.15.6) (2026-12-09)
+
+### Bug Fixes
+
+- fix(operator): update pytorch, mpi, et operator image tags ([#1513](https://github.com/kubeflow/arena/pull/1513) by [@vicoooo26](https://github.com/vicoooo26))
+
+### Dependencies
+
+- Chore(deps): revert base Go image version to 1.25 in Dockerfile ([#1514](https://github.com/kubeflow/arena/pull/1514) by [@vicoooo26](https://github.com/vicoooo26))
+
+[Full Changelog](https://github.com/kubeflow/arena/compare/v0.15.5...v0.15.6)
+
 ## [v0.15.5](https://github.com/kubeflow/arena/tree/v0.15.5) (2026-07-29)
 
 ### Bug Fixes
