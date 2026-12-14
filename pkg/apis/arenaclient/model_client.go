@@ -85,10 +85,11 @@ func searchModelVersionByJobLabels(namespace string, configer *config.ArenaConfi
 		modelClient, err := NewModelClient(namespace, configer)
 		if err != nil {
 			log.Warnf("failed to search model version by job labels: %v", err)
-		}
-		mv, err = modelClient.GetModelVersion(modelName, modelVersion)
-		if err != nil {
-			log.Warnf("%v", err)
+		} else {
+			mv, err = modelClient.GetModelVersion(modelName, modelVersion)
+			if err != nil {
+				log.Warnf("%v", err)
+			}
 		}
 	}
 	if mv == nil {
