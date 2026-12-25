@@ -18,8 +18,12 @@ import (
 	"fmt"
 	"time"
 
+	rayv1 "github.com/ray-project/kuberay/ray-operator/apis/ray/v1"
 	log "github.com/sirupsen/logrus"
 
+	"github.com/kubeflow/arena/pkg/apis/types"
+	"github.com/kubeflow/arena/pkg/operators/spark-operator/apis/sparkoperator.k8s.io/v1beta2"
+	"github.com/kubeflow/arena/pkg/operators/volcano-operator/apis/batch/v1alpha1"
 	"github.com/kubeflow/arena/pkg/util"
 )
 
@@ -42,7 +46,7 @@ func PruneTrainingJobs(namespace string, allNamespaces bool, since time.Duration
 		return fmt.Errorf("you need to specify the relative duration live time of the job that need to be cleaned by --since. Like --since 10h")
 	}
 	for _, job := range jobs {
-		if GetJobRealStatus(job) == "RUNNING" {
+		if !isFinishedStatus(job.GetStatus()) {
 			continue
 		}
 		if job.Age() < since {
@@ -59,4 +63,18 @@ func PruneTrainingJobs(namespace string, allNamespaces bool, since time.Duration
 		fmt.Println("No job need to be deleted")
 	}
 	return nil
+}
+
+// isFinishedStatus returns whether a training job with the given status has ended.
+func isFinishedStatus(status string) bool {
+	switch status {
+	case string(types.TrainingJobSucceeded),
+		string(types.TrainingJobFailed),
+		string(rayv1.JobStatusStopped),
+		string(v1beta2.KilledState), // SparkJob
+		string(v1alpha1.Terminated), // VolcanoJob
+		"MAX_WAIT_TIME_EXCEEDED":    // ETJob and DeepSpeedJob
+		return true
+	}
+	return false
 }

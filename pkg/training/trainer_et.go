@@ -93,12 +93,12 @@ func (ej *ETJob) GetStatus() (status string) {
 		status = "SUCCEEDED"
 	} else if ej.isFailed() {
 		status = "FAILED"
+	} else if ej.isMaxWaitTimeExceeded() {
+		status = "MAX_WAIT_TIME_EXCEEDED"
 	} else if ej.isPending() {
 		status = "PENDING"
 	} else if ej.isScaling() {
 		status = "SCALING"
-	} else if ej.isMaxWaitTimeExceeded() {
-		status = "MAX_WAIT_TIME_EXCEEDED"
 	} else {
 		status = "RUNNING"
 	}
