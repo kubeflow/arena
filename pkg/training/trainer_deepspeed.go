@@ -91,12 +91,12 @@ func (dsj *DeepSpeedJob) GetStatus() (status string) {
 		status = "SUCCEEDED"
 	} else if dsj.isFailed() {
 		status = "FAILED"
+	} else if dsj.isMaxWaitTimeExceeded() {
+		status = "MAX_WAIT_TIME_EXCEEDED"
 	} else if dsj.isPending() {
 		status = "PENDING"
 	} else if dsj.isScaling() {
 		status = "SCALING"
-	} else if dsj.isMaxWaitTimeExceeded() {
-		status = "MAX_WAIT_TIME_EXCEEDED"
 	} else {
 		status = "RUNNING"
 	}

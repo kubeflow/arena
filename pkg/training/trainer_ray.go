@@ -84,8 +84,12 @@ func (rj *RayJob) GetLabels() map[string]string {
 
 // Get the Status of the rayJob: PENDING, RUNNING, STOPPED, SUCCEEDED, FAILED
 func (rj *RayJob) GetStatus() (status string) {
-	status = string(rj.rayJob.Status.JobStatus)
-	if status == string(rayv1.JobStatusNew) {
+	jobStatus := rj.rayJob.Status.JobStatus
+	status = string(jobStatus)
+	if rj.rayJob.Status.JobDeploymentStatus == rayv1.JobDeploymentStatusFailed && !rayv1.IsJobTerminal(jobStatus) {
+		// KubeRay does not update the job status if the submission failed or the deadline was exceeded.
+		status = "FAILED"
+	} else if jobStatus == rayv1.JobStatusNew {
 		status = "PENDING"
 	}
 	return
